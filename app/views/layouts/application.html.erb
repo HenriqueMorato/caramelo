@@ -35,9 +35,14 @@
 
   <body class="min-h-screen bg-oat text-coffee antialiased">
     <div id="money-visibility-refresh-notice" role="status" aria-live="polite">
-      <div class="rounded-2xl border border-coffee/15 bg-oat-2 p-6 text-center shadow-xl">
-        <p data-money-visibility-refresh-status data-refreshing-message="<%= t("Refreshing") %>" data-error-message="<%= t("privacy.Refresh failed") %>"><%= t("Refreshing") %></p>
-        <button type="button" class="mt-4 rounded-lg bg-caramel px-4 py-2 font-semibold text-coffee focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel" data-action="money-visibility#retryRefresh"><%= t("Retry") %></button>
+      <div>
+        <span class="money-visibility-refresh-spinner" aria-hidden="true"></span>
+        <svg class="money-visibility-refresh-error-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5" />
+          <path d="M10 6.5v4M10 13.5h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <p id="money-visibility-refresh-status" data-money-visibility-refresh-status data-refreshing-message="<%= t("Updating privacy…") %>" data-error-message="<%= t("privacy.Refresh failed") %>"><%= t("Updating privacy…") %></p>
+        <button type="button" class="money-visibility-refresh-retry" data-action="money-visibility#retryRefresh"><%= t("Retry") %></button>
       </div>
     </div>
     <a

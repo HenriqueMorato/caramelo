@@ -173,9 +173,81 @@ html[data-theme="dark"] {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1.5rem;
+    padding: 1rem;
     background: var(--caramelo-canvas);
     visibility: visible;
+  }
+
+  #money-visibility-refresh-notice > div {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--caramelo-muted);
+    font-size: 0.875rem;
+  }
+
+  #money-visibility-refresh-status {
+    margin: 0;
+    color: var(--caramelo-ink);
+  }
+
+  .money-visibility-refresh-spinner {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    border: 2px solid color-mix(in srgb, var(--caramelo-ink) 15%, transparent);
+    border-top-color: var(--caramelo-caramel-strong);
+    border-radius: 50%;
+    animation: money-visibility-refresh-spin 0.8s linear infinite;
+  }
+
+  .money-visibility-refresh-error-icon,
+  .money-visibility-refresh-retry {
+    display: none;
+  }
+
+  html[data-money-visibility-refresh-failed] .money-visibility-refresh-spinner {
+    display: none;
+  }
+
+  html[data-money-visibility-refresh-failed] .money-visibility-refresh-error-icon,
+  html[data-money-visibility-refresh-failed] .money-visibility-refresh-retry {
+    display: inline-flex;
+  }
+
+  .money-visibility-refresh-error-icon {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    color: var(--caramelo-negative);
+  }
+
+  .money-visibility-refresh-retry {
+    min-height: 2rem;
+    align-items: center;
+    padding: 0 0.5rem;
+    border-radius: 0.375rem;
+    color: var(--caramelo-caramel-strong);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .money-visibility-refresh-retry:hover {
+    color: var(--caramelo-ink);
+  }
+
+  .money-visibility-refresh-retry:focus-visible {
+    outline: 2px solid var(--caramelo-caramel-strong);
+    outline-offset: 2px;
+  }
+
+  @keyframes money-visibility-refresh-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .money-visibility-refresh-spinner { animation: none; }
   }
 
   html {
