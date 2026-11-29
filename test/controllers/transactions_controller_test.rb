@@ -68,6 +68,50 @@ class TransactionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tr##{dom_id(@income)}"
   end
 
+  test "paginates the history and preserves the selected filter in Turbo links" do
+    create_pagination_trades
+
+    get transactions_url
+
+    assert_response :success
+    assert_select "turbo-frame#transaction-history[data-turbo-action='advance']"
+    assert_select "#transaction-history tbody > tr", count: 50
+    assert_select "#transaction-history [role='status'][aria-live='polite']", text: "Showing 1–50 of 52 activities"
+    assert_select "#transaction-history nav[aria-label='Activity pages']" do
+      assert_select "a[href*='page=2'][data-turbo-frame='transaction-history']"
+    end
+
+    get transactions_url(activity: "trades")
+
+    assert_response :success
+    assert_select "#transaction-history a[href*='activity=trades'][href*='page=2'][data-turbo-frame='transaction-history']"
+
+    get transactions_url(activity: "trades", page: 2)
+
+    assert_response :success
+    assert_select "#transaction-history a[aria-current='page']", "2"
+    assert_select "#transaction-history tbody > tr", count: 1
+    assert_equal [ dom_id(Trade.find_by!(slug: "pagination-trade-0")) ], transaction_row_ids
+    assert_select "#transaction-history [role='status'][aria-live='polite']", text: "Showing 51–51 of 51 activities"
+  end
+
+  test "redirects an out-of-range page to the last page" do
+    create_pagination_trades
+
+    get transactions_url(page: 999)
+
+    assert_redirected_to transactions_url(page: 2)
+
+    follow_redirect!
+
+    assert_response :success
+    assert_select "#transaction-history tbody > tr", count: 2
+    assert_equal [
+      dom_id(Trade.find_by!(slug: "pagination-trade-1")),
+      dom_id(Trade.find_by!(slug: "pagination-trade-0"))
+    ], transaction_row_ids
+  end
+
   test "keeps filters visible when the selected activity has no matches" do
     CorporateAction.delete_all
 
@@ -108,6 +152,27 @@ class TransactionsControllerTest < ActionDispatch::IntegrationTest
 
   def transaction_row_ids
     response.parsed_body.css("tbody > tr").filter_map { |row| row["id"] }
+  end
+
+  def create_pagination_trades
+    timestamp = Time.current
+    Trade.insert_all!(50.times.map do |index|
+      {
+        user_id: users(:owner).id,
+        instrument_id: @trade.instrument_id,
+        institution_id: @trade.institution_id,
+        side: "buy",
+        traded_on: Date.new(2025, 1, 1),
+        quantity: 1,
+        unit_price: 10,
+        fees_cents: 0,
+        currency: @trade.currency,
+        notes: nil,
+        created_at: timestamp,
+        updated_at: timestamp,
+        slug: "pagination-trade-#{index}"
+      }
+    end)
   end
 
   def create_income(user: users(:owner), institution: institutions(:owner_xp), source_reference: nil)
