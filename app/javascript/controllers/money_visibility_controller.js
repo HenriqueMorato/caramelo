@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
 const CHANNEL_NAME = "caramelo.money-visibility"
+const MONEY_MASK = "••••••"
 
 export default class extends Controller {
   connect() {
@@ -61,6 +62,7 @@ export default class extends Controller {
     values.forEach((value) => {
       if (value.hasAttribute("aria-hidden")) return
 
+      value.textContent = MONEY_MASK
       value.setAttribute("aria-hidden", "true")
       const label = document.createElement("span")
       label.className = "sr-only"
@@ -89,7 +91,6 @@ export default class extends Controller {
   preserveRefreshNotice = (event) => {
     if (!this.refreshPending) return
 
-    this.maskMoneyValues(event.detail.newBody)
     if (event.detail.newBody.querySelector("#money-visibility-refresh-notice")) return
 
     const notice = this.element.querySelector("#money-visibility-refresh-notice")

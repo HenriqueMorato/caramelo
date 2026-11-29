@@ -164,7 +164,7 @@ html[data-theme="dark"] {
     pointer-events: none;
   }
 
-  html[data-money-visibility-masking] [data-money-visibility-value] {
+  html[data-money-visibility-masking] [data-money-visibility-value]:not([aria-hidden="true"]) {
     filter: blur(0.35em);
     user-select: none;
     -webkit-user-select: none;
