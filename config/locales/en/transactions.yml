@@ -21,6 +21,8 @@ en:
         trail.
       No activity yet: No activity yet
       No matching activity: No activity matches this filter.
+      Pagination summary: "Showing %{from}–%{to} of %{count} activities"
+      Pages: Activity pages
       Page title: Transactions · %{application}
       Quantity action: Quantity action
       Quantity actions: Quantity actions

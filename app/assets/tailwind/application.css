@@ -540,6 +540,26 @@ html[data-theme="dark"] {
     @apply border border-guava/30 bg-oat-2 text-guava shadow-sm hover:bg-guava/10;
   }
 
+  .pagy.series-nav {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .pagy.series-nav a {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-coffee/15 bg-paper px-3 text-sm font-semibold text-muted transition-colors hover:border-caramel hover:bg-oat-2 hover:text-coffee focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel;
+  }
+
+  .pagy.series-nav a[aria-current="page"] {
+    @apply border-brand-700 bg-brand-700 text-on-accent hover:bg-brand-800 hover:text-on-accent;
+  }
+
+  .pagy.series-nav a[aria-disabled="true"] {
+    @apply cursor-default border-coffee/10 bg-oat-2 text-muted;
+  }
+
+  .pagy.series-nav [role="separator"] {
+    @apply inline-flex min-h-11 items-center px-1 text-muted;
+  }
+
   .grouping-option,
   .trade-filter-option,
   .period-option {
