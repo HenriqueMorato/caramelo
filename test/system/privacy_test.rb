@@ -67,7 +67,7 @@ class PrivacyTest < ApplicationSystemTestCase
     assert_text ApplicationHelper::MONEY_MASK
     assert_no_text "$611.20"
     assert_equal "true", page.evaluate_script('document.querySelector("[data-money-visibility-value]").getAttribute("aria-hidden")')
-    assert_text "Monetary value hidden", visible: false
+    assert_selector ".sr-only", text: "Monetary value hidden", visible: false
 
     page.execute_script("window.__releasePrivacySubmission()")
     assert_button "Show monetary values"
