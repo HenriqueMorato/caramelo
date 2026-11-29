@@ -186,19 +186,17 @@ html[data-theme="dark"] {
     font-size: 0.875rem;
   }
 
-  #money-visibility-refresh-status {
+  .money-visibility-refresh-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
     margin: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
     color: var(--caramelo-ink);
-  }
-
-  .money-visibility-refresh-spinner {
-    width: 1rem;
-    height: 1rem;
-    flex: none;
-    border: 2px solid color-mix(in srgb, var(--caramelo-ink) 15%, transparent);
-    border-top-color: var(--caramelo-caramel-strong);
-    border-radius: 50%;
-    animation: money-visibility-refresh-spin 0.8s linear infinite;
   }
 
   .money-visibility-refresh-error-icon,
@@ -206,13 +204,20 @@ html[data-theme="dark"] {
     display: none;
   }
 
-  html[data-money-visibility-refresh-failed] .money-visibility-refresh-spinner {
-    display: none;
-  }
-
   html[data-money-visibility-refresh-failed] .money-visibility-refresh-error-icon,
   html[data-money-visibility-refresh-failed] .money-visibility-refresh-retry {
     display: inline-flex;
+  }
+
+  html[data-money-visibility-refresh-failed] .money-visibility-refresh-status {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
   }
 
   .money-visibility-refresh-error-icon {
@@ -240,14 +245,6 @@ html[data-theme="dark"] {
   .money-visibility-refresh-retry:focus-visible {
     outline: 2px solid var(--caramelo-caramel-strong);
     outline-offset: 2px;
-  }
-
-  @keyframes money-visibility-refresh-spin {
-    to { transform: rotate(360deg); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .money-visibility-refresh-spinner { animation: none; }
   }
 
   html {
