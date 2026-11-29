@@ -26,6 +26,13 @@ class MoneyVisibilitiesControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[name='turbo-cache-control'][content='no-cache']", count: 1
   end
 
+  test "refreshes Turbo requests with a morph and preserved scroll" do
+    patch money_visibility_url, params: { hidden: "true" }, as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action='refresh'][method='morph'][scroll='preserve']:not([request-id])", count: 1
+  end
+
   test "reveals money again from the same session" do
     patch money_visibility_url, params: { hidden: "true" }
     patch money_visibility_url, params: { hidden: "false" }, headers: { "HTTP_REFERER" => transactions_url }

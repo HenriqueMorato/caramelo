@@ -34,6 +34,16 @@
   </head>
 
   <body class="min-h-screen bg-oat text-coffee antialiased">
+    <div id="money-visibility-refresh-notice" role="status" aria-live="polite">
+      <div>
+        <svg class="money-visibility-refresh-error-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5" />
+          <path d="M10 6.5v4M10 13.5h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <p id="money-visibility-refresh-status" class="money-visibility-refresh-status" data-money-visibility-refresh-status data-refreshing-message="<%= t("Updating privacy…") %>" data-error-message="<%= t("privacy.Refresh failed") %>"><%= t("Updating privacy…") %></p>
+        <button type="button" class="money-visibility-refresh-retry" data-action="money-visibility#retryRefresh"><%= t("Retry") %></button>
+      </div>
+    </div>
     <a
       href="#main-content"
       class="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-lg focus-visible:bg-hero focus-visible:px-4 focus-visible:py-3 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-hero-text"

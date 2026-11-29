@@ -8,7 +8,7 @@
 <%= button_to money_visibility_path, method: :patch, params: { hidden: (!hidden).to_s },
   class: class_names("group flex items-center justify-center rounded-lg text-muted transition-colors hover:bg-caramel/10 hover:text-coffee focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel", mobile ? "size-11" : "size-8"),
   form_class: "shrink-0",
-  form: { data: { action: "turbo:submit-end->money-visibility#changed" } },
+  form: { data: { action: "turbo:submit-start->money-visibility#submissionStarted turbo:submit-end->money-visibility#changed" } },
   title: label,
   aria: { label:, pressed: hidden } do %>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true">

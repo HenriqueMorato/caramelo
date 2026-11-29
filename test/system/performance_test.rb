@@ -17,6 +17,25 @@ class PerformanceTest < ApplicationSystemTestCase
     assert_text "R$22,00"
     assert_selector "canvas[data-performance-chart-target='canvas']"
     assert_selector "th", text: "Net invested", visible: false
+
+    click_button "Hide monetary values"
+
+    assert_button "Show monetary values"
+    assert_no_text "R$22,00"
+    chart_values = page.evaluate_script(<<~JS)
+      JSON.parse(document.querySelector("[data-controller='performance-chart']").dataset.performanceChartDataValue)
+    JS
+    %w[values invested_values formatted_values formatted_invested_values].each do |key|
+      assert chart_values.fetch(key).all?(&:nil?)
+    end
+    chart_roles = page.evaluate_script(<<~JS)
+      window.Stimulus.getControllerForElementAndIdentifier(
+        document.querySelector("[data-controller='performance-chart']"), "performance-chart"
+      ).chart.data.datasets.map((dataset) => dataset.role)
+    JS
+    assert_not_includes chart_roles, "portfolio-value"
+    assert_not_includes chart_roles, "invested-value"
+
     click_on "Week"
     assert_current_path performance_path(period: "week")
     assert_text "20.00%"
