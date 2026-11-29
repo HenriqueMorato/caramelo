@@ -29,14 +29,17 @@
     </aside>
   <% end %>
 
-  <%= render "history",
-    transactions: @transactions,
-    activity: @activity,
-    has_transactions: @has_transactions,
-    all_filter_path: transactions_path,
-    trades_filter_path: transactions_path(activity: "trades"),
-    income_filter_path: transactions_path(activity: "income"),
-    actions_filter_path: transactions_path(activity: "actions"),
-    empty_title: t(".No activity yet"),
-    empty_body: t(".Empty state") %>
+  <%= turbo_frame_tag "transaction-history", data: { turbo_action: "advance" } do %>
+    <%= render "history",
+      transactions: @transactions,
+      pagy: @pagy,
+      activity: @activity,
+      has_transactions: @has_transactions,
+      all_filter_path: transactions_path,
+      trades_filter_path: transactions_path(activity: "trades"),
+      income_filter_path: transactions_path(activity: "income"),
+      actions_filter_path: transactions_path(activity: "actions"),
+      empty_title: t(".No activity yet"),
+      empty_body: t(".Empty state") %>
+  <% end %>
 </section>

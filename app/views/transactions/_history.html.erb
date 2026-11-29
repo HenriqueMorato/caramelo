@@ -1,4 +1,4 @@
-<%# locals: (transactions:, activity:, has_transactions:, all_filter_path:, trades_filter_path:, income_filter_path:, actions_filter_path:, empty_title:, empty_body:) %>
+<%# locals: (transactions:, pagy:, activity:, has_transactions:, all_filter_path:, trades_filter_path:, income_filter_path:, actions_filter_path:, empty_title:, empty_body:) %>
 
 <% if has_transactions %>
   <div>
@@ -58,6 +58,12 @@
         </tbody>
       </table>
     </div>
+    <% if pagy && pagy.last > 1 %>
+      <div class="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
+        <p class="text-sm text-muted" role="status" aria-live="polite"><%= t("transactions.index.Pagination summary", from: number_with_delimiter(pagy.from), to: number_with_delimiter(pagy.to), count: number_with_delimiter(pagy.count)) %></p>
+        <%== pagy.series_nav(anchor_string: 'data-turbo-frame="transaction-history"', aria_label: t("transactions.index.Pages")) %>
+      </div>
+    <% end %>
   </div>
 <% else %>
   <div class="ui-empty-state">

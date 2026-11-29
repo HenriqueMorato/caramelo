@@ -11,17 +11,22 @@ class ActivityHistory
   end
 
   def any?
-    return transactions.any? unless activity
+    return reference_scope.exists? unless activity
 
-    transactions.any? || unselected_transactions_exist?
+    selected_scope.exists? || unselected_transactions_exist?
   end
 
-  def transactions
-    @transactions ||= if activity
-      selected_scope.reorder(selected_date_column => :desc, created_at: :desc, id: :desc).to_a
+  def reference_scope
+    @reference_scope ||= if activity
+      selected_reference_scope
     else
-      records_by_reference.values_at(*ordered_references).compact
+      feed_relation.select(*REFERENCE_COLUMNS)
     end
+  end
+
+  def transactions(references: nil)
+    references ||= ordered_references
+    records_by_reference(references).values_at(*references.map { |reference| reference_pair(reference) }).compact
   end
 
   private
@@ -29,7 +34,21 @@ class ActivityHistory
   attr_reader :trades, :income
 
   def ordered_references
-    @ordered_references ||= feed_relation.pluck(*REFERENCE_COLUMNS)
+    @ordered_references ||= reference_scope.to_a
+  end
+
+  def selected_reference_scope
+    model, date_column = {
+      "trades" => [ Trade, :traded_on ],
+      "income" => [ CorporateAction, :paid_on ],
+      "actions" => [ CorporateAction, :effective_on ]
+    }.fetch(activity)
+    table = model.arel_table
+
+    selected_scope.except(:select, :order, :includes, :preload, :eager_load).select(
+      Arel::Nodes.build_quoted(model.name).as("record_type"),
+      table[:id].as("record_id")
+    ).reorder(date_column => :desc, created_at: :desc, id: :desc)
   end
 
   def feed_relation
@@ -56,16 +75,23 @@ class ActivityHistory
     )
   end
 
-  def records_by_reference
-    @records_by_reference ||= {}.tap do |records|
-      load_records(records, scope: trades, model: Trade)
-      load_records(records, scope: income, model: CorporateAction)
+  def records_by_reference(references)
+    {}.tap do |records|
+      load_records(records, scope: trades, model: Trade, references:)
+      load_records(records, scope: income, model: CorporateAction, references:)
     end
   end
 
-  def load_records(records, scope:, model:)
-    ids = ordered_references.filter_map { |type, id| id if type == model.name }
+  def load_records(records, scope:, model:, references:)
+    ids = references.filter_map do |reference|
+      type, id = reference_pair(reference)
+      id if type == model.name
+    end
     scope.where(id: ids).each { |record| records[[ model.name, record.id ]] = record } if ids.any?
+  end
+
+  def reference_pair(reference)
+    [ reference.record_type, reference.record_id ]
   end
 
   def cash_income
@@ -86,9 +112,5 @@ class ActivityHistory
 
   def selected_scope
     { "trades" => trades, "income" => cash_income, "actions" => quantity_actions }.fetch(activity)
-  end
-
-  def selected_date_column
-    { "trades" => :traded_on, "income" => :paid_on, "actions" => :effective_on }.fetch(activity)
   end
 end

@@ -3,8 +3,11 @@ class TransactionsController < ApplicationController
     @activity = params[:activity].presence_in(ActivityHistory::FILTERS)
     history = ActivityHistory.new(trades:, income:, activity: params[:activity])
     @has_transactions = history.any?
-    @transactions = history.transactions
+    @pagy, references = pagy(:offset, history.reference_scope, limit: 50, raise_range_error: true)
+    @transactions = history.transactions(references:)
     @reviewable_import_count = owner.corporate_action_imports.reviewable.count
+  rescue Pagy::RangeError => error
+    redirect_to url_for(page: error.pagy.last), status: :see_other
   end
 
   private
