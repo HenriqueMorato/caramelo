@@ -541,23 +541,23 @@ html[data-theme="dark"] {
   }
 
   .pagy.series-nav {
-    @apply flex flex-wrap items-center gap-2;
+    @apply inline-flex flex-wrap items-center gap-0.5 rounded-lg bg-oat p-1;
   }
 
   .pagy.series-nav a {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-coffee/15 bg-paper px-3 text-sm font-semibold text-muted transition-colors hover:border-caramel hover:bg-oat-2 hover:text-coffee focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel;
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-transparent bg-transparent px-2 text-sm font-medium tabular-nums text-muted transition-[background-color,color,box-shadow] hover:bg-paper/70 hover:text-coffee focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel sm:min-h-9 sm:min-w-9;
   }
 
   .pagy.series-nav a[aria-current="page"] {
-    @apply border-brand-700 bg-brand-700 text-on-accent hover:bg-brand-800 hover:text-on-accent;
+    @apply bg-paper font-semibold text-brand-700 shadow-sm ring-1 ring-inset ring-coffee/10 hover:bg-paper hover:text-brand-800;
   }
 
   .pagy.series-nav a[aria-disabled="true"] {
-    @apply cursor-default border-coffee/10 bg-oat-2 text-muted;
+    @apply cursor-default text-muted/50 hover:bg-transparent hover:text-muted/50;
   }
 
   .pagy.series-nav [role="separator"] {
-    @apply inline-flex min-h-11 items-center px-1 text-muted;
+    @apply inline-flex min-h-11 items-center px-0.5 text-xs text-muted/70 sm:min-h-9;
   }
 
   .grouping-option,
