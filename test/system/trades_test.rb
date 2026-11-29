@@ -35,6 +35,42 @@ class TradesTest < ApplicationSystemTestCase
     assert_selector "#corporate_action_#{income.id}"
   end
 
+  test "paginates activity through Turbo while keeping the filter in the URL" do
+    create_pagination_trades
+    CorporateAction.create!(
+      user: User.owner, instrument: instruments(:petr4_bvmf), kind: :dividend,
+      status: :confirmed, paid_on: Date.new(2026, 8, 25), gross_amount_cents: 1_234,
+      withholding_tax_cents: 185, net_amount_cents: 1_049, currency: "BRL", source: "manual"
+    )
+
+    visit transactions_path
+
+    assert_text "Showing 1–50 of 52 activities"
+    assert_page_accessible(label: "transactions pagination, all activity")
+
+    within "#transaction-history" do
+      click_link "2"
+    end
+
+    assert_current_path transactions_path(page: 2)
+    assert_text "Pagination row 1"
+    assert_text "Pagination row 0"
+    assert_page_accessible(label: "transactions pagination, page 2")
+
+    within "#transaction-history" do
+      click_link "Trades"
+    end
+
+    assert_current_path transactions_path(activity: "trades")
+    within "#transaction-history" do
+      click_link "2"
+    end
+
+    assert_current_path transactions_path(activity: "trades", page: 2)
+    assert_text "Pagination row 0"
+    assert_no_text "Pagination row 1"
+  end
+
   test "shows the review banner only when imported events are pending" do
     CorporateActionImport.create!(
       user: User.owner, instrument: instruments(:petr4_bvmf), source: "yahoo_finance",
@@ -339,5 +375,30 @@ class TradesTest < ApplicationSystemTestCase
     assert_current_path transactions_path
     assert_text "Trade was deleted."
     assert_no_text "Long-term allocation"
+  end
+
+  private
+
+  def create_pagination_trades
+    timestamp = Time.current
+    trade = trades(:owner_voo_buy)
+
+    Trade.insert_all!(50.times.map do |index|
+      {
+        user_id: User.owner.id,
+        instrument_id: trade.instrument_id,
+        institution_id: trade.institution_id,
+        side: "buy",
+        traded_on: Date.new(2025, 1, 1),
+        quantity: 1,
+        unit_price: 10,
+        fees_cents: 0,
+        currency: trade.currency,
+        notes: "Pagination row #{index}",
+        created_at: timestamp,
+        updated_at: timestamp,
+        slug: "pagination-system-trade-#{index}"
+      }
+    end)
   end
 end

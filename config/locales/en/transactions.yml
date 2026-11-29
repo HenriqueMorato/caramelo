@@ -22,6 +22,8 @@ en:
       No activity yet: No activity yet
       No matching activity: No activity matches this filter.
       Page title: Transactions · %{application}
+      Pages: Activity pages
+      Pagination summary: Showing %{from}–%{to} of %{count} activities
       Quantity action: Quantity action
       Quantity actions: Quantity actions
       Total or net: Total / net

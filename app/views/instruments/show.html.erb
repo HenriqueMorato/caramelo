@@ -74,6 +74,7 @@
 
     <%= render "transactions/history",
       transactions: @activity_transactions,
+      pagy: nil,
       activity: @activity,
       has_transactions: @has_activity_history,
       all_filter_path: instrument_path(@instrument, activity_filter_params),

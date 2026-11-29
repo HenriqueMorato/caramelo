@@ -1,6 +1,23 @@
 require "test_helper"
 require "axe-capybara"
 require_relative "support/accessibility_test_helper"
+require "capybara/selenium/driver_specializations/chrome_driver"
+
+module ClearChromeStorageWithoutWildcardOrigin
+  private
+
+  def execute_cdp(command, params = {})
+    return super unless command == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    storage_types = params[:storageTypes].to_s.split(",")
+    super("Network.clearBrowserCookies") if storage_types.delete("cookies")
+
+    origin = Capybara.current_session.server&.base_url
+    super(command, params.merge(origin:, storageTypes: storage_types.join(","))) if origin && storage_types.any?
+  end
+end
+
+Capybara::Selenium::Driver::ChromeDriver.prepend(ClearChromeStorageWithoutWildcardOrigin)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include AccessibilityTestHelper

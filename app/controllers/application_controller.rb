@@ -1,4 +1,5 @@
 class ApplicationController < ActionController::Base
+  include Pagy::Method
   include Authentication
   include MoneyVisibility
   include ToastResponses

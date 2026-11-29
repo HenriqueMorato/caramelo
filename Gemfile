@@ -8,6 +8,8 @@ gem "propshaft", "~> 1.3"
 gem "sqlite3", "~> 2.10"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", "~> 8.0"
+# Paginate growing financial histories.
+gem "pagy", "~> 43.8"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem "importmap-rails", "~> 2.2"
 # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
