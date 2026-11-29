@@ -20,13 +20,13 @@ class ApplicationHelperTest < ActionView::TestCase
     trade = trades(:owner_voo_buy)
 
     trade.unit_price = BigDecimal("32.4")
-    assert_equal "$32.40", format_unit_price(trade)
+    assert_equal "$32.40", strip_tags(format_unit_price(trade))
 
     trade.unit_price = BigDecimal("0.12345678")
-    assert_equal "$0.12345678", format_unit_price(trade)
+    assert_equal "$0.12345678", strip_tags(format_unit_price(trade))
 
     trade.unit_price = BigDecimal("1234.56")
-    assert_equal "$1,234.56", format_unit_price(trade)
+    assert_equal "$1,234.56", strip_tags(format_unit_price(trade))
   end
 
   test "formats unit price inputs without grouping delimiters" do
@@ -34,9 +34,9 @@ class ApplicationHelperTest < ActionView::TestCase
   end
 
   test "formats a currency amount with its currency precision" do
-    assert_equal "$1,234.57", format_currency_amount(BigDecimal("1234.56789"), "USD")
-    assert_equal "R$10,00", format_currency_amount(BigDecimal("10"), "BRL")
-    assert_equal "¥1,235", format_currency_amount(BigDecimal("1234.56"), "JPY")
+    assert_equal "$1,234.57", strip_tags(format_currency_amount(BigDecimal("1234.56789"), "USD"))
+    assert_equal "R$10,00", strip_tags(format_currency_amount(BigDecimal("10"), "BRL"))
+    assert_equal "¥1,235", strip_tags(format_currency_amount(BigDecimal("1234.56"), "JPY"))
   end
 
   test "falls back to not available only for nil values" do

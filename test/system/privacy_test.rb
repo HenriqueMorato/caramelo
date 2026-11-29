@@ -62,9 +62,12 @@ class PrivacyTest < ApplicationSystemTestCase
     JS
 
     assert_selector "html[data-privacy-submission-held]"
-    assert_selector "html[data-money-visibility-refreshing]"
-    assert_equal "hidden", page.evaluate_script("getComputedStyle(document.body).visibility")
-    assert_equal "visible", page.evaluate_script("getComputedStyle(document.querySelector('#money-visibility-refresh-notice')).visibility")
+    assert_selector "html[data-money-visibility-masking]"
+    assert_equal "visible", page.evaluate_script("getComputedStyle(document.body).visibility")
+    assert_text "$611.20"
+    assert_match(/blur\(/, page.evaluate_script('getComputedStyle(document.querySelector("[data-money-visibility-value]")).filter'))
+    assert_equal "true", page.evaluate_script('document.querySelector("[data-money-visibility-value]").getAttribute("aria-hidden")')
+    assert_text "Monetary value hidden", visible: false
 
     page.execute_script("window.__releasePrivacySubmission()")
     assert_button "Show monetary values"
@@ -88,7 +91,7 @@ class PrivacyTest < ApplicationSystemTestCase
     within_window money_window do
       assert_text ApplicationHelper::MONEY_MASK
       assert_no_text "$611.20"
-      assert_no_selector "html[data-money-visibility-refreshing]"
+      assert_no_selector "html[data-money-visibility-masking]"
     end
   ensure
     money_window&.close
@@ -112,7 +115,7 @@ class PrivacyTest < ApplicationSystemTestCase
     within_window money_window do
       assert_text ApplicationHelper::MONEY_MASK
       assert_no_text "$611.20"
-      assert_no_selector "html[data-money-visibility-refreshing]"
+      assert_no_selector "html[data-money-visibility-masking]"
       page.execute_script(<<~JS)
         window.__forcePrivacyRefreshFailure = true
         document.addEventListener("turbo:before-fetch-response", event => {
@@ -134,11 +137,11 @@ class PrivacyTest < ApplicationSystemTestCase
     within_window money_window do
       assert_selector "html[data-money-visibility-refresh-failed]"
       assert_text "Privacy settings could not be refreshed. Retry to continue."
-      assert_equal "hidden", page.evaluate_script("getComputedStyle(document.body).visibility")
+      assert_equal "visible", page.evaluate_script("getComputedStyle(document.body).visibility")
       click_button "Retry"
       assert_button "Show monetary values"
       assert_no_text "$611.20"
-      assert_no_selector "html[data-money-visibility-refreshing]"
+      assert_no_selector "html[data-money-visibility-masking]"
     end
   ensure
     money_window&.close
@@ -179,8 +182,9 @@ class PrivacyTest < ApplicationSystemTestCase
     end
 
     within_window money_window do
-      assert_selector "html[data-money-visibility-refreshing]"
-      assert_equal "hidden", page.evaluate_script("getComputedStyle(document.body).visibility")
+      assert_selector "html[data-money-visibility-masking]"
+      assert_equal "visible", page.evaluate_script("getComputedStyle(document.body).visibility")
+      assert_match(/blur\(/, page.evaluate_script('getComputedStyle(document.querySelector("[data-money-visibility-value]")).filter'))
       page.execute_script("window.__releaseStaleResponse()")
       assert_no_text "$611.60"
       assert_no_text "$1,529.00"
