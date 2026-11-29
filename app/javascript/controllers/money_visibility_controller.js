@@ -52,7 +52,27 @@ export default class extends Controller {
     this.refreshPending = true
     this.refreshVisitStarted = false
     this.refreshFailed = false
-    this.element.dataset.moneyVisibilityRefreshing = ""
+    this.element.dataset.moneyVisibilityMasking = ""
+    this.maskMoneyValues()
+  }
+
+  maskMoneyValues(root = document) {
+    const values = root.querySelectorAll("[data-money-visibility-value]")
+    values.forEach((value) => {
+      if (value.hasAttribute("aria-hidden")) return
+
+      value.setAttribute("aria-hidden", "true")
+      const label = document.createElement("span")
+      label.className = "sr-only"
+      label.dataset.moneyVisibilityMaskLabel = ""
+      label.textContent = value.dataset.moneyVisibilityHiddenLabel
+      value.after(label)
+    })
+  }
+
+  unmaskMoneyValues() {
+    this.element.querySelectorAll('[data-money-visibility-value][aria-hidden="true"]').forEach((value) => value.removeAttribute("aria-hidden"))
+    this.element.querySelectorAll("[data-money-visibility-mask-label]").forEach((label) => label.remove())
   }
 
   requestPrivacyRefresh() {
@@ -67,7 +87,10 @@ export default class extends Controller {
   }
 
   preserveRefreshNotice = (event) => {
-    if (!this.refreshPending || event.detail.newBody.querySelector("#money-visibility-refresh-notice")) return
+    if (!this.refreshPending) return
+
+    this.maskMoneyValues(event.detail.newBody)
+    if (event.detail.newBody.querySelector("#money-visibility-refresh-notice")) return
 
     const notice = this.element.querySelector("#money-visibility-refresh-notice")
     if (notice) event.detail.newBody.prepend(notice.cloneNode(true))
@@ -93,7 +116,9 @@ export default class extends Controller {
       })
     } else {
       this.refreshPending = false
-      delete this.element.dataset.moneyVisibilityRefreshing
+      this.unmaskMoneyValues()
+      delete this.element.dataset.moneyVisibilityMasking
+      delete this.element.dataset.moneyVisibilityRefreshFailed
     }
   }
 

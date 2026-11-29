@@ -9,7 +9,7 @@ module ApplicationHelper
     return hidden_money_value if money_values_hidden?
 
     currency = Money::Currency.find(trade.currency)
-    "#{currency.symbol}#{format_decimal(trade.unit_price, minimum_precision: 2, maximum_precision: 8)}"
+    visible_money_value("#{currency.symbol}#{format_decimal(trade.unit_price, minimum_precision: 2, maximum_precision: 8)}")
   end
 
   def format_currency_amount(amount, currency)
@@ -20,7 +20,7 @@ module ApplicationHelper
     return fallback if value.nil?
     return hidden_money_value if money_values_hidden?
 
-    value.respond_to?(:format) ? value.format : value
+    visible_money_value(value.respond_to?(:format) ? value.format : value)
   end
 
   def value_or_not_available(value)
@@ -49,6 +49,10 @@ module ApplicationHelper
       tag.span(t("privacy.Value hidden"), class: "sr-only"),
       tag.span(MONEY_MASK, aria: { hidden: true })
     ])
+  end
+
+  def visible_money_value(value)
+    tag.span(value, data: { money_visibility_value: true, money_visibility_hidden_label: t("privacy.Value hidden") })
   end
 
   def format_decimal(value, minimum_precision:, maximum_precision:, delimiter: true)

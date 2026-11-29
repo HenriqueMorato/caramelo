@@ -158,24 +158,35 @@ html[data-theme="dark"] {
 }
 
 @layer base {
-  html[data-money-visibility-refreshing] body {
-    visibility: hidden;
+  html[data-money-visibility-masking] [data-controller~="performance-chart"],
+  html[data-money-visibility-masking] [data-controller~="instrument-price-chart"] {
+    filter: blur(0.6rem);
+    pointer-events: none;
+  }
+
+  html[data-money-visibility-masking] [data-money-visibility-value] {
+    filter: blur(0.35em);
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   #money-visibility-refresh-notice {
     display: none;
   }
 
-  html[data-money-visibility-refreshing] #money-visibility-refresh-notice {
+  html[data-money-visibility-refresh-failed] #money-visibility-refresh-notice {
     position: fixed;
     z-index: 100;
-    inset: 0;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    background: var(--caramelo-canvas);
-    visibility: visible;
+    max-width: min(32rem, calc(100vw - 2rem));
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--caramelo-warning-border);
+    border-radius: 0.75rem;
+    background: var(--caramelo-warning-surface);
+    box-shadow: 0 8px 24px rgb(48 34 25 / 12%);
   }
 
   #money-visibility-refresh-notice > div {
