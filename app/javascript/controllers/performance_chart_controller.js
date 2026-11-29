@@ -48,6 +48,14 @@ export default class extends Controller {
   static targets = ["canvas", "tab", "legend", "panel"]
   static values = { data: Object, defaultMode: String, returnOnly: Boolean }
 
+  dataValueChanged() {
+    if (!this.chart) return
+
+    this.chart.destroy()
+    this.chart = null
+    this.connect()
+  }
+
   connect() {
     this.mode = this.requestedMode()
     this.colors = this.themeColors()
