@@ -23,7 +23,20 @@ class PrivacyTest < ApplicationSystemTestCase
     assert_no_text "$611.20"
   end
 
-  test "an already-open tab reloads when privacy changes" do
+  test "hides values without changing the selected URL state" do
+    visit transactions_path(activity: "trades")
+    assert_current_path transactions_path(activity: "trades"), ignore_query: false
+    assert_text "$611.20"
+
+    click_button "Hide monetary values"
+
+    assert_button "Show monetary values"
+    assert_current_path transactions_path(activity: "trades"), ignore_query: false
+    assert_text ApplicationHelper::MONEY_MASK
+    assert_no_text "$611.20"
+  end
+
+  test "an already-open tab refreshes without showing stale values" do
     visit positions_path
     original_window = current_window
     money_window = open_new_window
@@ -41,6 +54,7 @@ class PrivacyTest < ApplicationSystemTestCase
     within_window money_window do
       assert_text ApplicationHelper::MONEY_MASK
       assert_no_text "$611.20"
+      assert_no_selector "html[data-money-visibility-refreshing]"
     end
   ensure
     money_window&.close
