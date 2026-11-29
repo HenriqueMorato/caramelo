@@ -158,6 +158,10 @@ html[data-theme="dark"] {
 }
 
 @layer base {
+  html[data-money-visibility-refreshing] body {
+    visibility: hidden;
+  }
+
   html {
     color-scheme: light;
     background: var(--caramelo-canvas);

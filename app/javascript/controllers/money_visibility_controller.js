@@ -7,11 +7,13 @@ export default class extends Controller {
   connect() {
     this.channel = new BroadcastChannel(CHANNEL_NAME)
     this.channel.addEventListener("message", this.visibilityChanged)
+    document.addEventListener("turbo:load", this.refreshCompleted)
   }
 
   disconnect() {
     this.channel?.removeEventListener("message", this.visibilityChanged)
     this.channel?.close()
+    document.removeEventListener("turbo:load", this.refreshCompleted)
   }
 
   changed(event) {
@@ -23,6 +25,11 @@ export default class extends Controller {
 
   visibilityChanged = () => {
     Turbo.cache.clear()
-    window.location.reload()
+    this.element.dataset.moneyVisibilityRefreshing = ""
+    Turbo.renderStreamMessage('<turbo-stream action="refresh" method="morph" scroll="preserve"></turbo-stream>')
+  }
+
+  refreshCompleted = () => {
+    delete this.element.dataset.moneyVisibilityRefreshing
   }
 }
