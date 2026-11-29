@@ -25,8 +25,9 @@ class PerformanceTest < ApplicationSystemTestCase
     chart_values = page.evaluate_script(<<~JS)
       JSON.parse(document.querySelector("[data-controller='performance-chart']").dataset.performanceChartDataValue)
     JS
-    assert chart_values.fetch("values").all?(&:nil?)
-    assert chart_values.fetch("formatted_values").all?(&:nil?)
+    %w[values invested_values formatted_values formatted_invested_values].each do |key|
+      assert chart_values.fetch(key).all?(&:nil?)
+    end
     chart_roles = page.evaluate_script(<<~JS)
       window.Stimulus.getControllerForElementAndIdentifier(
         document.querySelector("[data-controller='performance-chart']"), "performance-chart"
