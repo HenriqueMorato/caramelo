@@ -162,6 +162,22 @@ html[data-theme="dark"] {
     visibility: hidden;
   }
 
+  #money-visibility-refresh-notice {
+    display: none;
+  }
+
+  html[data-money-visibility-refreshing] #money-visibility-refresh-notice {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: var(--caramelo-canvas);
+    visibility: visible;
+  }
+
   html {
     color-scheme: light;
     background: var(--caramelo-canvas);

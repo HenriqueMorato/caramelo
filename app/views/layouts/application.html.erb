@@ -34,6 +34,12 @@
   </head>
 
   <body class="min-h-screen bg-oat text-coffee antialiased">
+    <div id="money-visibility-refresh-notice" role="status" aria-live="polite">
+      <div class="rounded-2xl border border-coffee/15 bg-oat-2 p-6 text-center shadow-xl">
+        <p data-money-visibility-refresh-status data-refreshing-message="<%= t("Refreshing") %>" data-error-message="<%= t("privacy.Refresh failed") %>"><%= t("Refreshing") %></p>
+        <button type="button" class="mt-4 rounded-lg bg-caramel px-4 py-2 font-semibold text-coffee focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel" data-action="money-visibility#retryRefresh"><%= t("Retry") %></button>
+      </div>
+    </div>
     <a
       href="#main-content"
       class="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-lg focus-visible:bg-hero focus-visible:px-4 focus-visible:py-3 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-hero-text"

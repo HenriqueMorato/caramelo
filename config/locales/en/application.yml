@@ -57,6 +57,7 @@ en:
   Realized gains: Realized gains
   Refresh prices: Refresh prices
   Refreshing: Refreshing
+  Retry: Retry
   Sell: Sell
   Settings: Settings
   Skip to content: Skip to content
@@ -203,6 +204,7 @@ en:
   privacy:
     Hide values: Hide monetary values
     Price history hidden: Show monetary values to view price history.
+    Refresh failed: Privacy settings could not be refreshed. Retry to continue.
     Show values: Show monetary values
     Show values before editing: Show monetary values before editing transactions,
       income, or exporting data.
