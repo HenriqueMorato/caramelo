@@ -32,6 +32,23 @@ services:
         condition: service_healthy
         restart: true
 
+  phone:
+    <<: *application
+    profiles: ["phone"]
+    restart: "no"
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - storage:/rails/storage:ro
+    environment:
+      CARAMELO_BIND_ADDRESS: "${CARAMELO_BIND_ADDRESS:-127.0.0.1}"
+    depends_on:
+      web:
+        condition: service_healthy
+    # Bypass the normal entrypoint so only web prepares the installation.
+    entrypoint: ["./bin/rails", "runner", "script/phone_server.rb"]
+
 volumes:
   storage:
     name: ${CARAMELO_STORAGE_VOLUME:-caramelo_storage}
