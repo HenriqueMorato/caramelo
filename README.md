@@ -332,6 +332,9 @@ bin/ci
 Ruby, Node, SQLite, browser-test, Dev Container, and focused-test instructions
 are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
+The [phone access design](docs/phone-access.md) describes proposed permissions,
+pairing and idle shutdown for temporary visits.
+
 ## License
 
 caramelo is free software under the GNU Affero General Public License v3.0.
