@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     end
   end
   resource :settings, only: %i[show update], controller: :settings
+  resource :phone_access, path: "settings/phone-access", only: %i[show create destroy], controller: :phone_access
   resource :money_visibility, only: :update
   get "market-data/health", to: "market_data_health#show", as: :market_data_health
   namespace :backups do
