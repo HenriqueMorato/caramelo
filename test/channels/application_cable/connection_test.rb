@@ -81,6 +81,64 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     Rails.application.config.x.caramelo.owner_email = previous
   end
 
+  test "desktop connections retain their ordinary channel policy" do
+    cookies.signed[:session_id] = User.owner.sessions.create!.id
+    connect
+    command = { "command" => "message", "identifier" => "desktop" }
+    assert_equal [ command ], capture_commands { connection.handle_channel_command(command) }
+  end
+
+  test "phone connections reject public access and desktop cookies" do
+    settings = Rails.application.config.x.caramelo
+    previous = settings.authentication_mode
+    settings.authentication_mode = "public"
+    window = PhoneAccess::Window.new
+    assert_reject_connection { connect env: { PhoneAccess::Gate::WINDOW => window } }
+    cookies.signed[:session_id] = User.owner.sessions.create!.id
+    assert_reject_connection { connect env: { PhoneAccess::Gate::WINDOW => window } }
+  ensure
+    settings.authentication_mode = previous
+  end
+
+  test "phone cookies only work for the authorized activation" do
+    connect_phone
+    assert_equal User.owner, connection.current_user
+    assert_reject_connection { connect }
+    assert_reject_connection { connect env: { PhoneAccess::Gate::WINDOW => PhoneAccess::Window.new } }
+  end
+
+  test "a phone can subscribe to its prices but cannot replay the subscription after revocation" do
+    connect_phone
+    token = Turbo::StreamsChannel.signed_stream_name([ MarketPrice::Broadcaster::STREAM_NAME, instruments(:voo_arcx) ])
+    identifier = { channel: "Turbo::StreamsChannel", signed_stream_name: token }.to_json
+    command = { "command" => "subscribe", "identifier" => identifier }
+    commands = capture_commands do
+      connection.handle_channel_command(command)
+      @window.revoke(@phone.id)
+      assert_disconnected { connection.handle_channel_command(command) }
+    end
+    assert_equal [ command ], commands
+  end
+
+  test "a phone cannot use another channel" do
+    connect_phone
+    assert_disconnected { connection.handle_channel_command("command" => "message") }
+  end
+
+  test "outgoing data stops when a subscribed phone loses its session" do
+    connect_phone
+    messages = []
+    socket = Object.new
+    socket.define_singleton_method(:transmit) { |message| messages << message }
+    connection.define_singleton_method(:websocket) { socket }
+    connection.define_singleton_method(:encode) { |message| message }
+    connection.transmit(type: "ping")
+    connection.transmit(identifier: "prices", message: "before")
+    @phone.destroy!
+    assert_disconnected { connection.transmit(identifier: "prices", message: "after") }
+    assert_equal [ { type: "ping" }, { identifier: "prices", message: "before" } ], messages
+  end
+
   test "disconnects cable connections for a user" do
     calls = []
     user = users(:one)
@@ -99,6 +157,28 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
   end
 
   private
+
+  def connect_phone
+    @window = PhoneAccess::Window.new
+    @phone = User.owner.sessions.create!(phone: true)
+    @window.authorize(@phone.id)
+    cookies.signed[Session::PHONE_COOKIE] = @phone.id
+    connect env: { PhoneAccess::Gate::WINDOW => @window }
+  end
+
+  def capture_commands
+    commands = []
+    subscriptions = Object.new
+    subscriptions.define_singleton_method(:execute_command) { |payload| commands << payload }
+    with_stubbed_method(connection, :subscriptions, -> { subscriptions }) { yield }
+    commands
+  end
+
+  def assert_disconnected
+    calls = []
+    with_stubbed_method(connection, :close, ->(reconnect:) { calls << reconnect }) { yield }
+    assert_equal [ false ], calls
+  end
 
   def with_stubbed_method(object, method_name, replacement)
     original = object.method(method_name)
