@@ -55,6 +55,7 @@ class TradesTest < ApplicationSystemTestCase
     assert_current_path transactions_path(page: 2)
     assert_text "Pagination row 1"
     assert_text "Pagination row 0"
+    assert_no_selector "html[aria-busy='true']", visible: :all
     assert_page_accessible(label: "transactions pagination, page 2")
 
     within "#transaction-history" do
