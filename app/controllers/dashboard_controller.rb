@@ -21,7 +21,7 @@ class DashboardController < ApplicationController
         goal:, market_value:, market_value_amount:,
         fresh: fresh_market_value.present?
       )
-      InvestmentGoals::Evaluator.call(goal:, progress:)
+      InvestmentGoals::Evaluator.call(goal:, progress:) unless phone_visit?
       [ goal.id, progress ]
     end
     @investment_goals.each(&:reload)
