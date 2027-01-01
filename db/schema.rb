@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_27_201000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_090000) do
   create_table "asset_types", force: :cascade do |t|
     t.string "key", limit: 32, null: false
     t.string "name", limit: 64, null: false
@@ -436,6 +436,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_201000) do
     t.string "user_agent"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "phone", default: false, null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 

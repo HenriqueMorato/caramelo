@@ -5,7 +5,7 @@ module Authentication
 
   included do
     before_action :require_authentication
-    helper_method :authenticated?, :current_user, :current_account, :public_access?, :password_setup_required?
+    helper_method :authenticated?, :current_user, :current_account, :public_access?, :password_setup_required?, :phone_visit?
   end
 
   class_methods do
@@ -35,14 +35,34 @@ module Authentication
     end
 
     def public_access?
-      Caramelo::AccountMode.single? && Caramelo::AuthenticationMode.public?
+      !phone_visit? && Caramelo::AccountMode.single? && Caramelo::AuthenticationMode.public?
+    end
+
+    def phone_visit?
+      request.get_header(PhoneAccess::Gate::WINDOW).present?
     end
 
     def require_authentication
+      if phone_visit?
+        head :forbidden unless resume_session && phone_request_allowed?
+        return
+      end
+
       return unless authentication_required?
       return request_password_setup if password_setup_required?
 
       resume_session || request_authentication
+    end
+
+    def phone_request_allowed?
+      case request.request_method
+      when "GET"
+        request.format.html?
+      when "PATCH"
+        request.format.html? || request.format.turbo_stream?
+      else
+        false
+      end
     end
 
     def password_setup_required?
@@ -63,12 +83,16 @@ module Authentication
         (Caramelo::AccountMode.multi? || session.user == User.owner_or_initialize)
 
       Current.session = nil
-      cookies.delete(:session_id)
+      if phone_visit?
+        cookies.delete(Session::PHONE_COOKIE, path: "/", secure: true)
+      else
+        cookies.delete(:session_id)
+      end
       nil
     end
 
     def find_session_by_cookie
-      Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      Session.resume(cookies, window: request.get_header(PhoneAccess::Gate::WINDOW))
     end
 
     def request_authentication

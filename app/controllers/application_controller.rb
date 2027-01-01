@@ -3,7 +3,7 @@ class ApplicationController < ActionController::Base
   include Authentication
   include MoneyVisibility
   include ToastResponses
-  before_action :schedule_daily_backup
+  before_action :schedule_daily_backup, unless: :phone_visit?
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 

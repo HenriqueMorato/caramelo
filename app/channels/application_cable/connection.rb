@@ -8,14 +8,34 @@ module ApplicationCable
 
     def connect
       self.current_user = authenticated_user
-      self.current_user ||= public_owner if public_single_access?
+      self.current_user ||= public_owner if !phone_window && public_single_access?
       reject_unauthorized_connection unless current_user
+    end
+
+    def handle_channel_command(payload)
+      if phone_window
+        return close(reconnect: false) unless authenticated_user == current_user &&
+          PhoneAccess::Subscription.allowed?(payload, owner: current_user)
+      end
+
+      super
+    end
+
+    # An already subscribed socket can receive an update without sending a command.
+    def transmit(message)
+      return close(reconnect: false) if phone_window && message.key?(:identifier) && authenticated_user != current_user
+
+      super
     end
 
     private
 
+      def phone_window
+        request.get_header(PhoneAccess::Gate::WINDOW)
+      end
+
       def authenticated_user
-        user = Session.find_by(id: cookies.signed[:session_id])&.user
+        user = Session.resume(cookies, window: phone_window)&.user
         return unless user
         return unless user.password_configured?
         return user if Caramelo::AccountMode.multi? || user == User.owner_or_initialize
