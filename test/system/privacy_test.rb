@@ -143,6 +143,11 @@ class PrivacyTest < ApplicationSystemTestCase
       assert_no_text "$611.20"
       assert_no_selector "html[data-money-visibility-masking]"
     end
+
+    # The synthetic broadcast also refreshes the original tab, which can outlive the retry.
+    within_window original_window do
+      assert_no_selector "html[data-money-visibility-masking]"
+    end
   ensure
     money_window&.close
   end

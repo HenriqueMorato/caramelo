@@ -1,6 +1,13 @@
 require "application_system_test_case"
 
 class PerformanceTest < ApplicationSystemTestCase
+  setup do
+    # Privacy mode removes the chart tabs, including the disabled Asset types tab.
+    toggle = find("form[action='#{money_visibility_path}'] button[aria-pressed]")
+    toggle.click if toggle["aria-pressed"] == "true"
+    assert_button "Hide monetary values"
+  end
+
   test "selects a reporting period and shows performance" do
     Trade.where(user: User.owner).delete_all
     from = Date.current - 1.week
