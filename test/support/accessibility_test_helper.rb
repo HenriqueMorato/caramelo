@@ -9,6 +9,9 @@ module AccessibilityTestHelper
   }.freeze
 
   def assert_page_accessible(label: nil)
+    # Turbo can render the new page before it clears the navigation busy state.
+    assert_no_selector "html[aria-busy='true']", visible: :all
+
     audit = Axe::Core.new(page).call(
       Axe::API::Run.new.according_to(*AccessibilityTestHelper::WCAG_TAGS)
     )
