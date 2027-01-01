@@ -8,6 +8,9 @@ phone certificate. Run a separate phone process only in production with
 single-owner password authentication. Refuse activation if the owner has no
 password, the desktop is exposed beyond loopback or a check is inconclusive.
 
+The [optional Docker node](phone-node.md) can enroll one device and keep its
+identity between visits. Enrollment alone does not share the portfolio.
+
 ## Who can reach the phone process?
 
 Ship [Funnel](https://tailscale.com/docs/features/tailscale-funnel) first.
