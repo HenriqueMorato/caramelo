@@ -21,7 +21,7 @@ gem "tailwindcss-rails", "~> 4.6"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder", "~> 2.15"
 # CSV is a default gem on older Ruby versions and must be declared explicitly on Ruby 4.
-gem "csv", "~> 3.3"
+gem "csv", "~> 3.4"
 # Store monetary values as integer subunits with ISO currencies [https://github.com/RubyMoney/money-rails]
 gem "money-rails", "~> 3.0"
 # Generate readable, collision-safe instrument URLs.
