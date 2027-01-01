@@ -112,8 +112,8 @@ GEM
     crass (1.0.10)
     csv (3.4.0)
     date (3.6.0)
-    debug (1.11.2)
-      irb (~> 1.10)
+    debug (1.13.3)
+      irb (~> 1.17)
       reline (>= 0.3.8)
     dotenv (3.2.0)
     drb (2.3.2)
@@ -498,7 +498,7 @@ DEPENDENCIES
   bundler-audit (~> 0.9)
   capybara (~> 3.40)
   csv (~> 3.4)
-  debug (~> 1.11)
+  debug (~> 1.13)
   foreman (~> 0.90)
   friendly_id (~> 5.7)
   i18n-tasks (~> 1.1.2)
@@ -561,7 +561,7 @@ CHECKSUMS
   crass (1.0.10) sha256=2265b74cc2ed5ebce23a0253fc51041ed37049bd48ad9669d330fd1b036306f1
   csv (3.4.0) sha256=b5f6653536dc787c8c8b9fe10ca6b8b9d2a8382ff93ee147662b3a085c7a21b2
   date (3.6.0) sha256=18ac945c4e24ebd93534f8eab8c2fd8c5604b3e977105b3798d62a1e8d27b580
-  debug (1.11.2) sha256=8f124b8f1811a1f02b28087fea6febd663176311ff378e148fbdffbcf001b894
+  debug (1.13.3) sha256=21dacdbe35bcfca030f47f3c6c1888f20524e5afbf4195911f295e6e4eb218dd
   dotenv (3.2.0) sha256=e375b83121ea7ca4ce20f214740076129ab8514cd81378161f11c03853fe619d
   drb (2.3.2) sha256=14c535ddc25c0a3eebace5b61d30697bd55762d6accf53fa95bca18109e318ef
   dry-configurable (1.4.0) sha256=e35d1b5f3c081753ef361f564919db79000f32cfa6f20ee3a3ba5921b41b73ce
